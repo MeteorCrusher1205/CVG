@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced CV Generator</title>
+
+<style>
+/* ========== GLOBAL ========== */
+* {
+  box-sizing: border-box;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+  background: #f2f4f7;
+  margin: 0;
+  padding: 20px;
+}
+
+/* ========== FORM ========== */
+#cv-form {
+  max-width: 1000px;
+  margin: auto;
+  background: #fff;
+  padding: 40px;
+  border-radius: 10px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.section-title {
+  font-size: 18px;
+  margin-bottom: 15px;
+  border-left: 4px solid #2563eb;
+  padding-left: 10px;
+}
+
+.row {
+  display: flex;
+  gap: 30px;
+  flex-wrap: wrap;
+}
+
+.col {
+  flex: 1;
+  min-width: 280px;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin-top: 15px;
+}
+
+input, textarea {
+  width: 100%;
+  padding: 10px;
+  margin-top: 5px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+
+textarea {
+  resize: vertical;
+}
+
+button {
+  background: #2563eb;
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 6px;
+  margin-top: 10px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #1e40af;
+}
+
+.generate-btn {
+  background: #16a34a;
+  font-size: 18px;
+  padding: 14px 40px;
+}
+
+.center {
+  text-align: center;
+  margin-top: 30px;
+}
+
+/* ========== CV TEMPLATE ========== */
+#cv-template {
+  display: none;
+  width: 100%;
+  min-height: 100vh;
+  background: white;
+}
+
+.cv-container {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+  width: 30%;
+  background: #0f172a;
+  color: white;
+  padding: 30px;
+  text-align: center;
+}
+
+.sidebar img {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-bottom: 20px;
+}
+
+.sidebar h3 {
+  font-size: 14px;
+  margin-top: 20px;
+  text-transform: uppercase;
+  color: #cbd5f5;
+}
+
+.sidebar ul {
+  text-align: left;
+  margin-left: 20px;
+}
+
+/* Main */
+.main {
+  width: 70%;
+  padding: 40px;
+}
+
+.main h1 {
+  font-size: 28px;
+  margin-bottom: 10px;
+}
+
+.main-section {
+  margin-bottom: 25px;
+}
+
+.main-section h2 {
+  font-size: 18px;
+  border-bottom: 2px solid #2563eb;
+  margin-bottom: 10px;
+}
+
+ul {
+  padding-left: 20px;
+}
+
+ul li strong {
+  display: block;
+  font-weight: bold;
+  margin-top: 5px;
+}
+
+/* ========== PRINT ========== */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #cv-template, #cv-template * {
+    visibility: visible;
+  }
+  #cv-template {
+    position: absolute;
+    inset: 0;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ================= FORM ================= -->
+<div id="cv-form">
+
+  <h1>Advanced CV Generator</h1>
+
+  <div class="row">
+    <div class="col">
+      <h2 class="section-title">Personal Information</h2>
+
+      <label>Full Name</label>
+      <input id="nameField">
+
+      <label>Profile Photo</label>
+      <input type="file" id="imgField">
+
+      <label>Contact</label>
+      <input id="contactField">
+
+      <label>Address</label>
+      <textarea id="addressField"></textarea>
+    </div>
+
+    <div class="col">
+      <h2 class="section-title">Professional Summary</h2>
+
+      <label>Objective</label>
+      <textarea id="objectiveField" rows="5"></textarea>
+
+      <label>GitHub Profile</label>
+      <input id="githubField">
+    </div>
+  </div>
+
+  <!-- Projects -->
+  <h2 class="section-title">Projects</h2>
+  <div id="projects">
+    <div class="project-entry">
+      <label>Project Title</label>
+      <input class="projectTitle">
+      <label>Project Description</label>
+      <textarea class="projectDesc" rows="2"></textarea>
+    </div>
+  </div>
+  <button onclick="addProject()">Add New Project</button>
+
+  <!-- Education -->
+  <h2 class="section-title">Education</h2>
+  <div id="education">
+    <div class="edu-entry">
+      <label>Degree</label>
+      <input class="eduDegree">
+      <label>College Name</label>
+      <input class="eduCollege">
+      <label>Passing Year</label>
+      <input class="eduYear">
+      <label>Percentage</label>
+      <input class="eduPercent">
+    </div>
+  </div>
+  <button onclick="addEducation()">Add New Education</button>
+
+  <!-- Certifications -->
+  <h2 class="section-title">Certifications</h2>
+  <div id="certifications">
+    <input class="certField">
+  </div>
+  <button onclick="addCertification()">Add Certification</button>
+
+  <!-- Achievements -->
+  <h2 class="section-title">Achievements</h2>
+  <div id="achievements">
+    <input class="achieveField">
+  </div>
+  <button onclick="addAchievement()">Add Achievement</button>
+
+  <div class="center">
+    <button class="generate-btn" onclick="generateCV()">Generate CV</button>
+  </div>
+
+</div>
+
+<!-- ================= CV TEMPLATE ================= -->
+<div id="cv-template">
+  <div class="cv-container">
+
+    <div class="sidebar">
+      <img id="imgT" src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png">
+      <p id="contactT"></p>
+      <p id="addressT"></p>
+
+      <h3>GitHub</h3>
+      <p id="githubT"></p>
+    </div>
+
+    <div class="main">
+      <h1 id="nameT"></h1>
+
+      <div class="main-section">
+        <h2>Professional Summary</h2>
+        <p id="objectiveT"></p>
+      </div>
+
+      <div class="main-section">
+        <h2>Projects</h2>
+        <ul id="projectsT"></ul>
+      </div>
+
+      <div class="main-section">
+        <h2>Education</h2>
+        <ul id="educationT"></ul>
+      </div>
+
+      <div class="main-section">
+        <h2>Certifications</h2>
+        <ul id="certificationsT"></ul>
+      </div>
+
+      <div class="main-section">
+        <h2>Achievements</h2>
+        <ul id="achievementsT"></ul>
+      </div>
+
+      
+    </div>
+    <div class="center">
+        <button onclick="window.print()">Download / Print CV</button>
+      </div>
+  </div>
+</div>
+
+<script>
+// ========== DYNAMIC ADD BUTTONS ==========
+
+// Projects
+function addProject() {
+  const projDiv = document.createElement('div');
+  projDiv.classList.add('project-entry');
+  projDiv.innerHTML = `
+    <label>Project Title</label>
+    <input class="projectTitle">
+    <label>Project Description</label>
+    <textarea class="projectDesc" rows="2"></textarea>
+  `;
+  projects.appendChild(projDiv);
+}
+
+// Education
+function addEducation() {
+  const eduDiv = document.createElement('div');
+  eduDiv.classList.add('edu-entry');
+  eduDiv.innerHTML = `
+    <label>Degree</label>
+    <input class="eduDegree">
+    <label>College Name</label>
+    <input class="eduCollege">
+    <label>Passing Year</label>
+    <input class="eduYear">
+    <label>Percentage</label>
+    <input class="eduPercent">
+  `;
+  education.appendChild(eduDiv);
+}
+
+// Certifications
+function addCertification() {
+  const input = document.createElement('input');
+  input.classList.add('certField');
+  certifications.appendChild(input);
+}
+
+// Achievements
+function addAchievement() {
+  const input = document.createElement('input');
+  input.classList.add('achieveField');
+  achievements.appendChild(input);
+}
+
+// ========== GENERATE CV ==========
+
+function generateCV() {
+  // Personal Info
+  nameT.innerText = nameField.value;
+  contactT.innerText = contactField.value;
+  addressT.innerText = addressField.value;
+  githubT.innerText = githubField.value;
+  objectiveT.innerText = objectiveField.value;
+
+  // Projects
+  projectsT.innerHTML = '';
+  document.querySelectorAll('.project-entry').forEach(proj => {
+    const title = proj.querySelector('.projectTitle').value;
+    const desc = proj.querySelector('.projectDesc').value;
+    if(title.trim() || desc.trim()){
+      projectsT.innerHTML += `<li><strong>${title}</strong>${desc ? `<ul><li>${desc}</li></ul>` : ''}</li>`;
+    }
+  });
+
+  // Education
+  educationT.innerHTML = '';
+  document.querySelectorAll('.edu-entry').forEach(edu => {
+    const deg = edu.querySelector('.eduDegree').value;
+    const col = edu.querySelector('.eduCollege').value;
+    const year = edu.querySelector('.eduYear').value;
+    const perc = edu.querySelector('.eduPercent').value;
+    if(deg.trim() || col.trim()){
+      educationT.innerHTML += `<li><strong>${deg}</strong> - ${col} (${year}) | ${perc}</li>`;
+    }
+  });
+
+  // Certifications
+  certificationsT.innerHTML = '';
+  document.querySelectorAll('.certField').forEach(cert => {
+    if(cert.value.trim()) certificationsT.innerHTML += `<li>${cert.value}</li>`;
+  });
+
+  // Achievements
+  achievementsT.innerHTML = '';
+  document.querySelectorAll('.achieveField').forEach(ach => {
+    if(ach.value.trim()) achievementsT.innerHTML += `<li>${ach.value}</li>`;
+  });
+
+  // Profile Image
+  if(imgField.files[0]){
+    const reader = new FileReader();
+    reader.onload = () => imgT.src = reader.result;
+    reader.readAsDataURL(imgField.files[0]);
+  }
+
+  // Switch view
+  document.getElementById('cv-form').style.display = 'none';
+  document.getElementById('cv-template').style.display = 'block';
+}
+</script>
+
+</body>
+</html>
